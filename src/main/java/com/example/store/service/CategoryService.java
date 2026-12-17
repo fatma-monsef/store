@@ -3,7 +3,9 @@ package com.example.store.service;
 import com.example.store.exception.CategoryNotFoundException;
 import com.example.store.exception.DuplicateNameException;
 import com.example.store.model.Category;
+import com.example.store.model.Product;
 import com.example.store.repository.CategoryRepository;
+import com.example.store.repository.ProductRepository;
 import com.example.store.web.dto.CategoryDto;
 import com.example.store.web.dto.CreateCategoryRequest;
 import org.springframework.stereotype.Service;
@@ -15,9 +17,11 @@ import java.util.List;
 public class CategoryService {
 
     private final CategoryRepository repository;
+    private final ProductRepository productRepository;
 
-    public CategoryService(CategoryRepository repository) {
+    public CategoryService(CategoryRepository repository, ProductRepository productRepository) {
         this.repository = repository;
+        this.productRepository = productRepository;
     }
 
     @Transactional(readOnly = true)
@@ -61,6 +65,17 @@ public class CategoryService {
     }
 
     private CategoryDto toDto(Category category) {
-        return new CategoryDto(category.getId(), category.getName());
+        List<Product> inCategory = productRepository.findAll().stream()
+                .filter(p -> p.getCategory() != null
+                        && p.getCategory().getId().equals(category.getId()))
+                .toList();
+
+        long productCount = inCategory.size();
+
+        long totalStockValue = inCategory.stream()
+                .mapToLong(p -> (long) p.getPrice() * p.getStock())
+                .sum();
+
+        return new CategoryDto(category.getId(), category.getName(), productCount, totalStockValue);
     }
 }
