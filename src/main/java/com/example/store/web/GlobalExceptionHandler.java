@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import com.example.store.exception.SupplierNotFoundException;
 
 import java.time.Instant;
 import java.util.HashMap;
@@ -18,9 +19,16 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(CategoryNotFoundException.class)
+
     public ResponseEntity<ErrorResponse> handleNotFound(CategoryNotFoundException e) {
         return build(HttpStatus.NOT_FOUND, e.getMessage(), null);
     }
+    @ExceptionHandler(SupplierNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleSupplierNotFound(SupplierNotFoundException e) {
+        return build(HttpStatus.NOT_FOUND, e.getMessage(), null);
+    }
+
+
 
     @ExceptionHandler(DuplicateNameException.class)
     public ResponseEntity<ErrorResponse> handleDuplicate(DuplicateNameException e) {
