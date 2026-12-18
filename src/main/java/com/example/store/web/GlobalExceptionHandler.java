@@ -10,6 +10,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.example.store.exception.SupplierNotFoundException;
+import com.example.store.exception.InsufficientStockException;
+import com.example.store.exception.InvalidPriceChangeException;
+import com.example.store.exception.ProductNotFoundException;
 
 import java.time.Instant;
 import java.util.HashMap;
@@ -28,7 +31,20 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, e.getMessage(), null);
     }
 
+    @ExceptionHandler(ProductNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleProductNotFound(ProductNotFoundException e) {
+        return build(HttpStatus.NOT_FOUND, e.getMessage(), null);
+    }
 
+    @ExceptionHandler(InsufficientStockException.class)
+    public ResponseEntity<ErrorResponse> handleInsufficientStock(InsufficientStockException e) {
+        return build(HttpStatus.CONFLICT, e.getMessage(), null);
+    }
+
+    @ExceptionHandler(InvalidPriceChangeException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidPriceChange(InvalidPriceChangeException e) {
+        return build(HttpStatus.CONFLICT, e.getMessage(), null);
+    }
 
     @ExceptionHandler(DuplicateNameException.class)
     public ResponseEntity<ErrorResponse> handleDuplicate(DuplicateNameException e) {
