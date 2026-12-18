@@ -1,0 +1,29 @@
+### sell 2 units of product 1 (stock 6 becomes 4)
+POST http://localhost:8080/api/products/1/sell
+Content-Type: application/json
+
+{ "quantity": 2 }
+
+### sell more than the stock: 409
+POST http://localhost:8080/api/products/1/sell
+Content-Type: application/json
+
+{ "quantity": 1000 }
+
+### restock 10 units of product 1 (stock becomes 14)
+POST http://localhost:8080/api/products/1/restock
+Content-Type: application/json
+
+{ "quantity": 10 }
+
+### quantity 0: 400 with fields
+POST http://localhost:8080/api/products/1/sell
+Content-Type: application/json
+
+{ "quantity": 0 }
+
+### product that does not exist: 404
+POST http://localhost:8080/api/products/99/sell
+Content-Type: application/json
+
+{ "quantity": 1 }
