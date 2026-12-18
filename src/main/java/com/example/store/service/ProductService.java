@@ -46,6 +46,18 @@ public class ProductService {
         return toDto(get(id));
     }
 
+    @Transactional(readOnly = true)
+    public List<ProductDto> findByCategory(Long categoryId) {
+        getCategory(categoryId);
+        return repository.findByCategoryId(categoryId).stream().map(this::toDto).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductDto> findBySupplier(Long supplierId) {
+        getSupplier(supplierId);
+        return repository.findBySupplierId(supplierId).stream().map(this::toDto).toList();
+    }
+
     @Transactional
     public ProductDto create(CreateProductRequest request) {
         if (repository.existsByNameIgnoreCase(request.name())) {
