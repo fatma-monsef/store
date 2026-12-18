@@ -13,8 +13,11 @@ import com.example.store.repository.ProductRepository;
 import com.example.store.repository.SupplierRepository;
 import com.example.store.web.dto.CreateProductRequest;
 import com.example.store.web.dto.ProductDto;
+import com.example.store.exception.InsufficientStockException;
+import com.example.store.web.dto.QuantityRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 
 import java.util.List;
 
@@ -76,6 +79,24 @@ public class ProductService {
     public void delete(Long id) {
         Product product = get(id);
         repository.delete(product);
+    }
+
+    @Transactional
+    public ProductDto sell(Long id, QuantityRequest request) {
+        Product product = get(id);
+        int quantity = request.quantity();
+        if (quantity > product.getStock()) {
+            throw new InsufficientStockException(product.getStock(), quantity);
+        }
+        product.setStock(product.getStock() - quantity);
+        return toDto(repository.save(product));
+    }
+
+    @Transactional
+    public ProductDto restock(Long id, QuantityRequest request) {
+        Product product = get(id);
+        product.setStock(product.getStock() + request.quantity());
+        return toDto(repository.save(product));
     }
 
     // the price can move by at most half of the current price, up or down
